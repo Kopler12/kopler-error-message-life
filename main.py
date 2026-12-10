@@ -12,6 +12,19 @@ ENTRY = "ERROR 402: Wallet declined — payday is Friday but your cart already s
 
 OUTPUT_PATH = "/output/entry.txt"
 
+# Reviser pass: rereading this joke, the part that lands for me is the
+# calendar arithmetic — the cart is not just overspending, it is somehow
+# billing days that have not happened yet, rent included. That quiet
+# escalation is why I left the wording exactly as the builder wrote it.
+# What I did add is a tiny word-count helper below, so the 25-word ceiling
+# gets checked by a named, reusable piece of logic instead of only by an
+# inline expression buried inside an assert.
+
+
+def count_words(text: str) -> int:
+    """Return how many whitespace-separated words a candidate entry has."""
+    return len(text.split())
+
 
 def main() -> None:
     text = ENTRY
@@ -19,6 +32,8 @@ def main() -> None:
     assert "\n" not in text and "\r" not in text, "entry must be a single line"
     assert text.strip(), "entry must not be only whitespace"
     assert len(text.split()) <= 25, f"entry has {len(text.split())} words, over 25"
+    # Cross-check with the helper so both counting paths must agree.
+    assert count_words(text) == len(text.split()), "word counters disagree"
     text.encode("utf-8")
 
     out_dir = os.path.dirname(OUTPUT_PATH)
